@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Holocron Portfolio</title>
+<meta name="claude:search" content="Portfolio-Tracker für LEGO Star Wars Minifiguren in Euro. Figuren per KI suchen, Preis nach Zustand ermitteln, Sammlung aktualisieren und Gesamtwert verfolgen. Weltraum-Design.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#e9eef8;--card:#fff;--fg:#0c1330;--mute:#586183;--line:#cfd7ee;--acc:#1668d6;--on:#fff;--glow:#1668d655;--star:#1668d633;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#04061a;--card:#0d1233;--fg:#eef2ff;--mute:#94a0cc;--line:#26306b;--acc:#45c8ff;--on:#011429;--glow:#2fb4ff99;--star:#ffffff77;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#04061a;--card:#0d1233;--fg:#eef2ff;--mute:#94a0cc;--line:#26306b;--acc:#45c8ff;--on:#011429;--glow:#2fb4ff99;--star:#ffffff77;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(var(--star) 1px,transparent 1.5px),radial-gradient(var(--star) 1px,transparent 1.5px),radial-gradient(ellipse at 80% 0,var(--glow),transparent 55%);background-size:97px 113px,151px 137px,100% 100%;background-position:0 0,40px 60px,0 0;background-attachment:fixed;color:var(--fg);font:16px/1.45 Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:520px;margin:auto;padding:18px 16px 110px}
+h1{font-size:1.1rem;margin:0 0 14px;font-weight:600}h2{font-size:1.6rem;font-weight:800;margin:8px 0 14px}
+.hero{border:1px solid var(--line);border-radius:26px;background:var(--card);padding:18px 16px 8px;box-shadow:0 0 34px -8px var(--glow)}
+#total{font-size:3.3rem;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+svg.c{width:100%;height:auto;display:block;touch-action:pan-y;filter:drop-shadow(0 0 5px var(--acc))}
+input,textarea,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;width:100%;margin-bottom:10px}
+button{cursor:pointer;font-weight:600}.p{background:var(--acc);color:var(--on);border:0;box-shadow:0 0 18px -3px var(--glow)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}button:disabled{opacity:.55}
+.seg{display:flex;gap:8px}[aria-pressed=true]{border-color:var(--acc);color:var(--acc);box-shadow:inset 0 0 12px var(--glow)}
+.card{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;margin-bottom:12px}
+.pic{flex:none;width:92px;min-height:112px;border-radius:14px;background:radial-gradient(circle at 50% 80%,var(--glow),transparent 70%);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;cursor:pointer;text-align:center;font-size:.8rem;color:var(--mute)}
+.pic img{width:100%;height:112px;object-fit:contain}.pic input{display:none}
+.info{flex:1;min-width:0;overflow-wrap:anywhere}small{display:block;color:var(--mute)}
+.price{font-size:1.6rem;font-weight:800;color:var(--acc)}
+.acts{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:8px;font-size:.9rem}
+.acts button{width:auto;margin:0;padding:6px 12px}
+a{color:var(--acc)}.mute{color:var(--mute);font-size:.92rem}
+.load{height:5px;border-radius:5px;margin:4px 0 14px;background:linear-gradient(90deg,transparent,var(--acc),transparent);background-size:50% 100%;background-repeat:no-repeat;box-shadow:0 0 14px var(--glow);animation:s 1.1s linear infinite alternate}
+@keyframes s{from{background-position:0}to{background-position:100%}}@media(prefers-reduced-motion:reduce){.load{animation:none}}
+nav{position:fixed;left:12px;right:12px;bottom:10px;margin-bottom:env(safe-area-inset-bottom,0px);max-width:496px;margin-inline:auto;display:flex;gap:6px;padding:7px;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 0 24px -6px var(--glow)}
+nav button{margin:0;border:0;padding:10px 4px}nav [aria-current]{background:var(--acc);color:var(--on)}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+<h1>✦ Beskar Vault</h1>
+<div class="hero"><small>Gesamtwert</small><div id="total"></div><div id="delta" class="mute"></div>
+<svg class="c" id="chart" viewBox="0 0 340 174" role="img" aria-label="Wertverlauf ab 0 Euro"></svg><div id="tip" class="mute"></div></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);column-gap:8px;margin-top:12px"><button data-r="1">24 Std.</button><button data-r="7">7 Tage</button><button data-r="30">30 Tage</button><button data-r="182">6 Monate</button><button data-r="365">1 Jahr</button><button data-r="0">Gesamt</button></div>
+<button class="p" id="refresh">⟳ Preise aktualisieren</button>
+<div id="status" class="mute" role="status"></div>
+<h2>Meine Sammlung</h2>
+<div id="list"></div>
+</section>
+<section id="search" hidden>
+<h2>Galaxie durchsuchen</h2>
+<input id="q" type="search" placeholder="z. B. Captain Rex Phase 2" aria-label="Suchbegriff">
+<button class="p" id="go">🔍 Figuren suchen</button>
+<div id="results"></div>
+</section>
+<section id="add" hidden>
+<h2>Figur hinzufügen</h2>
+<input id="name" placeholder="Name der Figur" aria-label="Name der Figur">
+<input id="num" placeholder="BrickLink-Nummer, z. B. sw…" aria-label="BrickLink-Nummer" autocapitalize="off">
+<div class="seg" id="cond"><button data-c="N">Neu</button><button data-c="U">Gebraucht</button></div>
+<textarea id="state" rows="3" hidden placeholder="Zustand beschreiben, z. B. Kratzer am Bein, Druck abgenutzt, Cape fehlt" aria-label="Zustand der gebrauchten Figur"></textarea>
+<button class="p" id="est">Preis eintragen</button>
+<div id="out" aria-live="polite"></div>
+</section>
+</main>
+<nav><button data-v="home">◈ Portfolio</button><button data-v="search">⌕ Suche</button><button data-v="add">＋ Neu</button></nav>
+<script>
+const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
+let d={figs:[],hist:[]},cond='',range=30;
+try{d=JSON.parse(localStorage.getItem('holo'))||d}catch(e){}
+d.pics=d.pics||{};d.figs.forEach(f=>f.start??=f.price);
+const eur=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const num=s=>{s=String(s).replace(/[€\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return Number(s)};
+const el=(t,text,c)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(c)e.className=c;return e};
+const ext=(text,url)=>{const a=el('a',text);a.href=url;a.target='_blank';a.rel='noopener';return a};
+const total=()=>d.figs.reduce((a,f)=>a+f.price,0);
+const key=f=>(f.id||f.name).toLowerCase();
+function persist(){try{localStorage.setItem('holo',JSON.stringify(d))}catch(e){$('status').textContent='Speichern nicht möglich.'}}
+function changed(){d.hist.push({t:Date.now(),v:total()});d.hist=d.hist.slice(-2000);persist();render()}
+const link=(id,name)=>id?'https://www.bricklink.com/v2/catalog/catalogitem.page?M='+encodeURIComponent(id):'https://www.bricklink.com/v2/search.page?q='+encodeURIComponent(name)+'#T=M';
+const catPic=id=>'https://img.bricklink.com/ItemImage/MN/0/'+encodeURIComponent(id)+'.png';
+function slot(f){
+ const src=d.pics[key(f)]||f.pic;
+ if(src){const p=el('span',null,'pic'),i=el('img');i.src=src;i.alt=f.name;p.append(i);return p}
+ if(f.id){const p=el('span',null,'pic'),i=el('img');i.src=catPic(f.id);i.alt=f.name;i.referrerPolicy='no-referrer';i.onerror=()=>p.remove();p.append(i);return p}
+ return ''}
+function card(f,lines,buttons){
+ const c=el('div',null,'card'),x=el('div',null,'info'),acts=el('div',null,'acts');
+ x.append(el('b',f.name),...lines);acts.append(...buttons);acts.append(ext('BrickLink öffnen ↗',link(f.id,f.name)));
+ x.append(acts);c.append(slot(f),x);return c}
+function render(){
+ $('total').textContent=eur(total());
+ const h=d.hist,now=Date.now(),from=range?now-range*864e5:0,before=h.filter(p=>p.t<from).pop();
+ let q=h.filter(p=>p.t>=from);
+ q=[{t:before?from:(q[0]?q[0].t:now),v:before?before.v:0},...q,{t:now,v:total()}];
+ const gain=d.figs.reduce((a,f)=>a+f.price-(f.start??f.price),0),sign=n=>(n>0?'+':'')+eur(n);
+ $('delta').textContent=d.figs.length?'Kursgewinn seit Hinzufügen: '+sign(gain)+' ('+d.figs.length+(d.figs.length==1?' Figur)':' Figuren)'):'Füge deine erste Figur hinzu.';
+ const max=Math.max(10,...q.map(p=>p.v))*1.1,X=i=>52+i*280/(q.length-1),Y=v=>150-v/max*138;
+ const pts=q.map((p,i)=>X(i)+','+Y(p.v)).join(' ');
+ const day=t=>new Date(t).toLocaleString('de-DE',range==1?{hour:'2-digit',minute:'2-digit'}:{day:'2-digit',month:'2-digit',year:'2-digit'});
+ const txt=(x,y,t,a)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'start')+'" font-size="11" fill="var(--mute)">'+t+'</text>';
+ $('chart').innerHTML=[0,.5,1].map(k=>{const v=max/1.1*k;return '<line x1="52" x2="332" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/>'+txt(46,Y(v)+4,Math.round(v)+' €','end')}).join('')
+  +'<polygon fill="var(--acc)" opacity=".16" points="52,150 '+pts+' 332,150"/><polyline fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" points="'+pts+'"/>'
+  +'<circle r="5" fill="var(--acc)" cx="332" cy="'+Y(total())+'"/><circle id="dot" r="5" fill="var(--fg)" cx="-9" cy="-9"/>'+txt(52,168,day(q[0].t))+txt(332,168,'Jetzt','end');
+ const start=q[0].v;
+ const info=(p,label)=>$('tip').textContent=label+': '+eur(p.v)+' ('+sign(p.v-start)+')';
+ info(q[q.length-1],'Jetzt');
+ $('chart').onpointerdown=$('chart').onpointermove=e=>{const b=$('chart').getBoundingClientRect(),x=(e.clientX-b.left)*340/b.width,i=Math.max(0,Math.min(q.length-1,Math.round((x-52)/280*(q.length-1))));$('dot').setAttribute('cx',X(i));$('dot').setAttribute('cy',Y(q[i].v));info(q[i],day(q[i].t))};
+ $('list').replaceChildren(...[...d.figs].sort((a,b)=>b.price-a.price).map(f=>{
+  const k=el('button','Löschen');k.onclick=()=>{if(k.textContent=='Löschen'){k.textContent='Wirklich?';return}d.figs.splice(d.figs.indexOf(f),1);changed()};
+  const c=card(f,[el('small',(f.id?f.id+', ':'')+(f.cond=='N'?'Neu':'Gebraucht')+(f.date?', Stand '+f.date:'')),el('div',eur(f.price),'price'),el('small',f.price==(f.start??f.price)?'Unverändert':(f.price>f.start?'▲ +':'▼ ')+eur(f.price-f.start))],[k]);
+  const more=el('button','Details'),det=el('p',f.cond=='N'?'Zustand: Neu':'Zustand: '+(f.state||'Keine Beschreibung gespeichert.'));det.hidden=true;more.setAttribute('aria-expanded','false');
+  c.lastChild.append(det);c.lastChild.lastChild.previousSibling.prepend(more);c.style.cursor='pointer';
+  c.onclick=e=>{const b=e.target.closest('button,a');if(b&&b!==more)return;det.hidden=!det.hidden;more.setAttribute('aria-expanded',String(!det.hidden))};
+  return c}));
+ if(!d.figs.length)$('list').append(el('p','Noch leer. Starte mit der Suche.','mute'));
+ all('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r==range))}
+function show(v){for(const s of ['home','search','add'])$(s).hidden=s!=v;all('nav button').forEach(b=>b.dataset.v==v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));render();scrollTo(0,0)}
+function setCond(c){cond=c;$('state').hidden=c!='U';all('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==c));$('out').replaceChildren()}
+async function ai(prompt){
+ const s=window.claude&&await window.claude.use('sample');
+ if(!s)throw Error('Die KI ist in dieser Ansicht nicht verfügbar.');
+ if(!(await s.limits()).webSearch)throw Error('Websuche ist hier nicht verfügbar.');
+ return s.json(prompt,{webSearch:true,modelTier:'complex'})}
+const fail=e=>'Hat nicht geklappt: '+(e.message||e.code);
+const price=(name,id,c,state)=>ai('Ermittle den aktuellen Preis der LEGO Star Wars Minifigur '+JSON.stringify({name,bricklinkNummer:id,zustand:c=='N'?'neu':'gebraucht',beschreibung:c=='U'?state||'':''})+' in Euro. Suche mehrfach: BrickLink Price Guide zur Nummer, deutsche Angebote bevorzugt, dann EU. Prüfe, dass Figur und Zustand stimmen. Vergleiche die Beschreibung mit Angeboten und passe den Preis an Schäden oder fehlende Teile an. Erfinde nichts; ohne Beleg price null. Nur JSON: {"price":Zahl oder null,"reason":"höchstens 6 Wörter deutsch: Quelle und Land"}');
+$('go').onclick=async()=>{const q=$('q').value.trim();if(!q||$('go').disabled)return;$('go').disabled=true;$('results').replaceChildren(el('div',null,'load'),el('p','Die KI durchsucht den Katalog…','mute'));
+ try{let r=await ai('Finde LEGO Star Wars Minifiguren im BrickLink-Katalog zur Anfrage '+JSON.stringify(q)+'. Übersetze deutsche Begriffe ins Englische, korrigiere Tippfehler, suche mit mehreren Formulierungen (BrickLink, Brickset) und nenne alle passenden Varianten, die beste zuerst. Nur Star Wars. Erfinde keine Nummern. Nur JSON-Array, maximal 12: [{"id":"sw....","name":"Katalogname","info":"höchstens 6 Wörter deutsch","sicher":true wenn die Nummer in Suchergebnissen belegt ist}]');
+  r=r.filter(f=>f&&f.name&&/^sw\d+[a-z]?$/i.test(f.id));
+  $('results').replaceChildren(el('p',r.length?r.length+' Treffer':'Nichts gefunden. Versuche den englischen Namen.','mute'),...r.map(f=>{const b=el('button','Wählen','p');b.onclick=()=>{$('name').value=f.name;$('num').value=f.id;setCond('');show('add')};
+   return card(f,[el('small',f.id+(f.sicher?'':', Nummer bitte prüfen')),el('small',f.info||'')],[b])}),ext('Alles auf BrickLink ansehen',link('',q)))}
+ catch(e){$('results').replaceChildren(el('p',fail(e),'mute'))}$('go').disabled=false};
+$('q').onkeydown=e=>{if(e.key=='Enter')$('go').click()};
+$('est').onclick=async()=>{const name=$('name').value.trim(),id=$('num').value.trim().toLowerCase(),c=cond,state=c=='U'?$('state').value.trim():'',o=$('out');
+ if(!name||!id||!c){o.textContent='Bitte Name, Nummer und Zustand angeben.';return}
+ $('est').disabled=true;o.replaceChildren(el('div',null,'load'),el('p','Die KI sucht den Preis…','mute'));
+ try{const r=await price(name,id,c,state).catch(e=>({price:null,reason:'Keine KI verfügbar. Preis selbst eintragen.'})),f={name,id,cond:c,state},found=r.price>0,add=el('button','Zum Portfolio hinzufügen','p'),man=el('input');
+  man.inputMode='decimal';man.placeholder='Preis in € selbst eintragen';
+  add.onclick=()=>{const p=found?r.price:num(man.value);if(!(p>0))return;d.figs.push({...f,price:p,start:p,note:found?'KI: '+r.reason:'Selbst eingetragen.',date:new Date().toLocaleDateString('de-DE')});$('name').value=$('num').value=$('state').value='';setCond('');changed();show('home')};
+  o.replaceChildren(card(f,[el('div',found?eur(r.price):'Kein Preis gefunden','price'),el('small',r.reason||'')],[]),...(found?[add]:[man,add]))}
+ catch(e){o.textContent=fail(e)}$('est').disabled=false};
+$('refresh').onclick=async()=>{const s=$('status'),b=$('refresh');if(b.disabled)return;if(!d.figs.length){s.textContent='Noch keine Figuren.';return}b.disabled=true;d.last=Date.now();persist();let n=0,i=0,err='';
+ for(const f of [...d.figs]){s.replaceChildren(el('div',null,'load'),el('p','Prüfe '+(++i)+' von '+d.figs.length+': '+f.name));
+  try{const r=await price(f.name,f.id,f.cond,f.state);if(r.price>0&&d.figs.includes(f)){f.price=r.price;f.note='KI: '+r.reason;f.date=new Date().toLocaleDateString('de-DE');n++}}catch(e){err=fail(e);break}}
+ changed();s.textContent=n+' von '+i+' Preisen aktualisiert. '+err;b.disabled=false};
+all('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+all('[data-r]').forEach(b=>b.onclick=()=>{range=+b.dataset.r;render()});
+all('[data-c]').forEach(b=>b.onclick=()=>setCond(b.dataset.c));
+$('name').oninput=$('num').oninput=$('state').oninput=()=>$('out').replaceChildren();
+setCond('');show('home');
+const daily=()=>{if(!document.hidden&&d.figs.length&&Date.now()-(d.last||0)>864e5)$('refresh').click()};
+daily();setInterval(daily,36e5);document.addEventListener('visibilitychange',daily);
+</script>
+</body>
+</html>
